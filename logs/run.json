@@ -1,0 +1,9 @@
+{
+  "spark": "3.5.8",
+  "catalog": "SQLite JDBC",
+  "master": "local[4]",
+  "timezone": "UTC",
+  "input_bytes": 847619384,
+  "layers_seconds": 14.9,
+  "gold_seconds": 8.94
+}

@@ -1,0 +1,12 @@
+.DS_Store
+.runtime/
+.venv/
+__pycache__/
+*.pyc
+*.aux
+*.xdv
+.env
+spark-warehouse/
+metastore_db/
+run-data/
+run-evidence/

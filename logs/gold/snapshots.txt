@@ -1,0 +1,22 @@
+spark-sql> SELECT CAST(committed_at AS STRING) AS committed_at, snapshot_id, parent_id, operation, summary['total-records'] AS total_records FROM lake.gold.skill_stacks.snapshots ORDER BY committed_at
+committed_at	snapshot_id	parent_id	operation	total_records
+2026-12-14 01:15:49.11	6060123178449251453	NULL	append	286040
+2026-12-14 01:15:49.694	3865494519376015979	6060123178449251453	overwrite	286040
+
+spark-sql> SELECT name, type, snapshot_id FROM lake.gold.skill_stacks.refs ORDER BY name
+name	type	snapshot_id
+hw3	TAG	6060123178449251453
+main	BRANCH	3865494519376015979
+
+spark-sql> SELECT CAST(made_current_at AS STRING) AS made_current_at, snapshot_id, parent_id, is_current_ancestor FROM lake.gold.skill_stacks.history ORDER BY made_current_at
+made_current_at	snapshot_id	parent_id	is_current_ancestor
+2026-12-14 01:15:49.11	6060123178449251453	NULL	True
+2026-12-14 01:15:49.694	3865494519376015979	6060123178449251453	True
+
+spark-sql> SELECT min_salary_observations AS threshold, count(*) AS stacks, count(median_salary_rub) AS medians FROM lake.gold.skill_stacks VERSION AS OF 'hw3' GROUP BY min_salary_observations
+threshold	stacks	medians
+30	286040	1042
+
+spark-sql> SELECT min_salary_observations AS threshold, count(*) AS stacks, count(median_salary_rub) AS medians FROM lake.gold.skill_stacks GROUP BY min_salary_observations
+threshold	stacks	medians
+10	286040	4050

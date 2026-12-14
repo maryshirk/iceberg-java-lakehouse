@@ -1,0 +1,299 @@
+{
+  "1": {
+    "file": "java_skills_1.parquet",
+    "file_sha256": "f7d3a5a17fb4a7054f4cd20e4b8d854cfe23eaa4789216ec1a09de92d051bfeb",
+    "groups": 2031,
+    "occurrences": 42604,
+    "sha256": "6dc6a1fe08ae40aec04e5870fbbf2fcffe7e4b4c399139bb397bcea511f1bf97",
+    "top10": [
+      {
+        "skills": [
+          "java"
+        ],
+        "vacancies": 5629,
+        "salary_observations": 1102,
+        "median_salary_rub": 175000.0
+      },
+      {
+        "skills": [
+          "spring framework"
+        ],
+        "vacancies": 2177,
+        "salary_observations": 336,
+        "median_salary_rub": 215000.0
+      },
+      {
+        "skills": [
+          "postgresql"
+        ],
+        "vacancies": 2036,
+        "salary_observations": 359,
+        "median_salary_rub": 200000.0
+      },
+      {
+        "skills": [
+          "sql"
+        ],
+        "vacancies": 1681,
+        "salary_observations": 380,
+        "median_salary_rub": 180000.0
+      },
+      {
+        "skills": [
+          "git"
+        ],
+        "vacancies": 1517,
+        "salary_observations": 384,
+        "median_salary_rub": 185000.0
+      },
+      {
+        "skills": [
+          "kotlin"
+        ],
+        "vacancies": 1154,
+        "salary_observations": 255,
+        "median_salary_rub": 200000.0
+      },
+      {
+        "skills": [
+          "spring boot"
+        ],
+        "vacancies": 1048,
+        "salary_observations": 194,
+        "median_salary_rub": 220000.0
+      },
+      {
+        "skills": [
+          "kafka"
+        ],
+        "vacancies": 1046,
+        "salary_observations": 136,
+        "median_salary_rub": 250000.0
+      },
+      {
+        "skills": [
+          "docker"
+        ],
+        "vacancies": 836,
+        "salary_observations": 170,
+        "median_salary_rub": 225000.0
+      },
+      {
+        "skills": [
+          "ооп"
+        ],
+        "vacancies": 729,
+        "salary_observations": 128,
+        "median_salary_rub": 130000.0
+      }
+    ]
+  },
+  "2": {
+    "file": "java_skills_2.parquet",
+    "file_sha256": "80acc37df9a013a262c19a43a74bd7342406b54635ff1852b4df149a140b6e90",
+    "groups": 34529,
+    "occurrences": 184684,
+    "sha256": "40aec7010f1eed32420316100001be7d9b695ccaa0558d746075ff1b2636f106",
+    "top10": [
+      {
+        "skills": [
+          "java",
+          "spring framework"
+        ],
+        "vacancies": 2052,
+        "salary_observations": 309,
+        "median_salary_rub": 215000.0
+      },
+      {
+        "skills": [
+          "java",
+          "postgresql"
+        ],
+        "vacancies": 1914,
+        "salary_observations": 343,
+        "median_salary_rub": 200000.0
+      },
+      {
+        "skills": [
+          "java",
+          "sql"
+        ],
+        "vacancies": 1600,
+        "salary_observations": 353,
+        "median_salary_rub": 175000.0
+      },
+      {
+        "skills": [
+          "git",
+          "java"
+        ],
+        "vacancies": 1431,
+        "salary_observations": 356,
+        "median_salary_rub": 185000.0
+      },
+      {
+        "skills": [
+          "postgresql",
+          "spring framework"
+        ],
+        "vacancies": 1154,
+        "salary_observations": 189,
+        "median_salary_rub": 200000.0
+      },
+      {
+        "skills": [
+          "java",
+          "kotlin"
+        ],
+        "vacancies": 1133,
+        "salary_observations": 251,
+        "median_salary_rub": 200000.0
+      },
+      {
+        "skills": [
+          "java",
+          "spring boot"
+        ],
+        "vacancies": 985,
+        "salary_observations": 185,
+        "median_salary_rub": 230000.0
+      },
+      {
+        "skills": [
+          "java",
+          "kafka"
+        ],
+        "vacancies": 982,
+        "salary_observations": 126,
+        "median_salary_rub": 250000.0
+      },
+      {
+        "skills": [
+          "docker",
+          "java"
+        ],
+        "vacancies": 765,
+        "salary_observations": 156,
+        "median_salary_rub": 240000.0
+      },
+      {
+        "skills": [
+          "java",
+          "ооп"
+        ],
+        "vacancies": 713,
+        "salary_observations": 119,
+        "median_salary_rub": 130000.0
+      }
+    ]
+  },
+  "3": {
+    "file": "java_skills_3.parquet",
+    "file_sha256": "c99f3b95a4650b3f6c690598208fdc55b1b7b6543d369f438e7a5d72efc59926",
+    "groups": 249480,
+    "occurrences": 690362,
+    "sha256": "b87a59aaccf1ff38e69e9c99916c3cc373d68e20a3f2447974965be3c7b4d7e3",
+    "top10": [
+      {
+        "skills": [
+          "java",
+          "postgresql",
+          "spring framework"
+        ],
+        "vacancies": 1095,
+        "salary_observations": 180,
+        "median_salary_rub": 200000.0
+      },
+      {
+        "skills": [
+          "git",
+          "java",
+          "spring framework"
+        ],
+        "vacancies": 615,
+        "salary_observations": 118,
+        "median_salary_rub": 200000.0
+      },
+      {
+        "skills": [
+          "git",
+          "java",
+          "postgresql"
+        ],
+        "vacancies": 576,
+        "salary_observations": 149,
+        "median_salary_rub": 200000.0
+      },
+      {
+        "skills": [
+          "java",
+          "spring framework",
+          "sql"
+        ],
+        "vacancies": 566,
+        "salary_observations": 118,
+        "median_salary_rub": 225000.0
+      },
+      {
+        "skills": [
+          "java",
+          "kafka",
+          "postgresql"
+        ],
+        "vacancies": 562,
+        "salary_observations": 85,
+        "median_salary_rub": 250000.0
+      },
+      {
+        "skills": [
+          "hibernate orm",
+          "java",
+          "spring framework"
+        ],
+        "vacancies": 538,
+        "salary_observations": 67,
+        "median_salary_rub": 205000.0
+      },
+      {
+        "skills": [
+          "git",
+          "java",
+          "sql"
+        ],
+        "vacancies": 530,
+        "salary_observations": 138,
+        "median_salary_rub": 210000.0
+      },
+      {
+        "skills": [
+          "java",
+          "kafka",
+          "spring framework"
+        ],
+        "vacancies": 515,
+        "salary_observations": 69,
+        "median_salary_rub": 250000.0
+      },
+      {
+        "skills": [
+          "java",
+          "postgresql",
+          "sql"
+        ],
+        "vacancies": 512,
+        "salary_observations": 136,
+        "median_salary_rub": 180000.0
+      },
+      {
+        "skills": [
+          "java",
+          "postgresql",
+          "spring boot"
+        ],
+        "vacancies": 501,
+        "salary_observations": 103,
+        "median_salary_rub": 240000.0
+      }
+    ]
+  }
+}

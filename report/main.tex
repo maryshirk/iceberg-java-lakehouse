@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf,BoldItalicFont=cmunbi.otf]
+\setmonofont{cmuntt.otf}[BoldFont=cmuntb.otf]
+\usepackage[russian]{babel}
+\usepackage[hmargin=22mm,vmargin=20mm]{geometry}
+\usepackage{amsmath,array,booktabs,tabularx,fancyvrb,caption,hyperref}
+\hypersetup{hidelinks,pdftitle={Пакетная обработка больших данных},pdfauthor={Ширкунова Мария Михайловна}}
+\captionsetup{font=small,labelfont=bf}
+\DefineVerbatimEnvironment{terminal}{Verbatim}{fontsize=\footnotesize,frame=single,framesep=2mm}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\linespread{1.04}
+\emergencystretch=3em
+\pagestyle{plain}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+Университет ИТМО\par
+\vspace{3.4cm}
+{\Large Отчёт по домашнему заданию\par}
+\vspace{0.6cm}
+{\LARGE\bfseries Пакетная обработка больших данных\par}
+\vspace{0.65cm}
+{\large Apache Iceberg и PySpark\par}
+\vspace{0.7cm}
+Вариант 3 «Программист, разработчик на Java»\par
+\vspace{2.2cm}
+\begin{flushright}
+Выполнила Ширкунова Мария Михайловна\\
+Группа J3311\\
+ИСУ 468094
+\end{flushright}
+\vfill Санкт-Петербург\\2026
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\section{Исходные данные и Bronze}
+SQLite хранит каталог таблиц Bronze, Silver и Gold. PySpark читает исходный CSV с заголовком. Режим \texttt{multiLine} сохраняет переводы строк внутри кавычек, поэтому Spark разбирает этот файл одним потоком. Определение типов отключено. Iceberg записывает \texttt{bronze.vacancies} в Parquet.
+В Bronze записано 229\,388 строк и 23 строковых столбца. Отдельная сверка Bronze с CSV подтвердила совпадение всех полей. Размер исходного CSV 847\,619\,384 байта. Проверен его SHA-256.
+\begin{terminal}
+303db922b541e4440906f5a7e8be32fb55e8808f950ffddb8c272f1548212a65
+\end{terminal}
+
+\section{Очистка и типизация в Silver}
+Для варианта №~3 отбираются строки категории «Программист, разработчик» с отдельным словом Java в названии или навыком \texttt{java}. Список навыков формируется разделением по точке с запятой, удалением пробельных символов по краям, приведением к нижнему регистру, удалением пустых элементов и повторов. Сортировка даёт канонический порядок для сочетаний. В Silver сохраняется дата публикации и Iceberg разбивает таблицу по месяцам.
+Столбцы с датами приведены к \texttt{date}, границы зарплаты к \texttt{decimal(18,2)}, признак gross к \texttt{boolean}, навыки к \texttt{array<string>}. В таблице 7\,993 вакансии и 10 месячных партиций Iceberg. Используется скрытая трансформация \texttt{months(published\_at)}.
+
+\begin{table}[!ht]\centering\small
+\caption{Количество вакансий в партициях Silver.}
+\begin{tabularx}{\linewidth}{@{}XrXr@{}}
+\toprule
+Месяц & Строк & Месяц & Строк \\
+\midrule
+2023-12 & 441 & 2024-05 & 504 \\
+2024-01 & 484 & 2024-06 & 356 \\
+2024-02 & 882 & 2024-07 & 827 \\
+2024-03 & 1\,254 & 2024-08 & 1\,800 \\
+2024-04 & 349 & 2024-09 & 1\,096 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Из двух положительных зарплатных границ берётся середина, из одной — доступная граница. Из 2\,074 вакансий с указанной суммой 93 требуют валютного пересчёта по курсу Банка России на дату публикации. Для 647 валовых зарплат моделируются 12 одинаковых месячных выплат. НДФЛ равен 13\% на годовую часть до 5 млн рублей и 15\% на превышение. Из месячной суммы вычитается 1/12 годового налога. При \texttt{gross=false} сумма считается уже чистой. В расчёт Gold вошли 2\,069 зарплат. \href{https://www.cbr.ru/development/sxml/}{Курсы Банка России} и \href{https://www.nalog.gov.ru/rn04/news/tax_doc_news/14567279/}{ставки ФНС}.
+
+\clearpage
+
+\subsection{Проверки качества}
+
+\begin{table}[!ht]\centering\small
+\caption{Проверки качества и найденные строки.}
+\begin{tabularx}{\linewidth}{@{}*{2}{>{\raggedright\arraybackslash}X}r@{}}
+\toprule
+Проверка & Что выявляет & Строк \\
+\midrule
+Обязательные ID, название, роль и регион & Пропуски мешают отбору и сверке & 0 \\
+Корректная дата публикации & Неверная или будущая дата портит партицию & 0 \\
+Дата снимка источника & Дата снимка раньше публикации фиксируется отдельно & 683 \\
+Канонический список навыков & Повтор и пустая строка искажают сочетания & 0 \\
+Положительные границы зарплаты & Неверный формат или порядок искажает середину & 0 \\
+Признак gross и курс валюты & Без них нельзя привести зарплату к чистым рублям & 0 \\
+Диапазон от 10 тыс. до 2 млн руб. & Выбросы исключаются из медианы & 5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Подробная логика проверок записана в комментариях к коду. Проверка уникальности ID дала 7\,993 разных ID. Повторные навыки удалены в 11 строках. Вакансии с пустым списком навыков (2\,012) сохранены в Silver и не дают стеков. Расхождение с датой снимка относится к метаданным источника, месяц определён по дате публикации. Вакансии с выбросами зарплаты сохраняются в частотах, их зарплата становится NULL.
+
+\section{Витрина Gold и сверка с ДЗ № 3}
+Для каждого списка навыков в PySpark генерируются сочетания длины 1, 2 и 3. Сочетания внутри вакансии единственны благодаря уникальности списка и последовательному выбору индексов по возрастанию. Группировка по размеру и сочетанию считает число вакансий, число известных зарплат и точную медиану зарплат. В топе используется частота по убыванию, при равенстве частоты — лексикографический порядок навыков.
+Сверка охватывает глобальный срез ДЗ~№~3. При воспроизведении его зарплатного правила для всех стеков совпали число вакансий, число зарплатных наблюдений и медиана. Сравнение проведено по SHA-256 канонических строк в каждом из трёх разрезов. Для всех 30 позиций в таблицах совпали стек, место и частота.
+
+Медианы в колонке Iceberg~30 изменились у 7 из 10 навыков, 8 пар и 9 троек. ДЗ~№~3 принимало 1\,360 уже чистых рублёвых зарплат без порога поддержки для основной витрины. В Iceberg учтено 2\,069 зарплат после пересчёта валовых и валютных сумм и исключения выбросов. Для навыка Java число наблюдений выросло с 1\,102 до 1\,674, медиана изменилась со 175\,000 до 150\,000 руб. Все стеки из топ-10 уже достигли порога 30, поэтому переход на порог 10 их медианы сохранил.
+
+\begin{table}[!ht]\centering\small
+\caption{Сверка всех агрегатов по прежнему зарплатному правилу.}
+\begin{tabularx}{\linewidth}{@{}Xrrl@{}}
+\toprule
+Стек & Сочетаний & Вхождений & SHA-256 \\
+\midrule
+Отдельные навыки & 2\,031 & 42\,604 & совпал \\
+Пары & 34\,529 & 184\,684 & совпал \\
+Тройки & 249\,480 & 690\,362 & совпал \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+
+\subsection{Топ-10 навыков, пар и троек}
+
+\begin{table}[!ht]\centering\small
+\caption{Топ-10, отдельные навыки. Зарплаты в рублях на руки.}
+\begin{tabularx}{\linewidth}{@{}r>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+№ & Стек навыков & Вакансии & ДЗ № 3 & Iceberg 30 \\
+\midrule
+1 & java & 5\,629 & 175\,000 & 150\,000 \\
+2 & spring framework & 2\,177 & 215\,000 & 180\,000 \\
+3 & postgresql & 2\,036 & 200\,000 & 150\,000 \\
+4 & sql & 1\,681 & 180\,000 & 150\,000 \\
+5 & git & 1\,517 & 185\,000 & 150\,000 \\
+6 & kotlin & 1\,154 & 200\,000 & 200\,000 \\
+7 & spring boot & 1\,048 & 220\,000 & 220\,000 \\
+8 & kafka & 1\,046 & 250\,000 & 250\,000 \\
+9 & docker & 836 & 225\,000 & 222\,500 \\
+10 & ооп & 729 & 130\,000 & 65\,250 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!ht]\centering\small
+\caption{Топ-10, пары. Зарплаты в рублях на руки.}
+\begin{tabularx}{\linewidth}{@{}r>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+№ & Стек навыков & Вакансии & ДЗ № 3 & Iceberg 30 \\
+\midrule
+1 & java + spring framework & 2\,052 & 215\,000 & 178\,350 \\
+2 & java + postgresql & 1\,914 & 200\,000 & 150\,000 \\
+3 & java + sql & 1\,600 & 175\,000 & 150\,000 \\
+4 & git + java & 1\,431 & 185\,000 & 152\,250 \\
+5 & postgresql + spring framework & 1\,154 & 200\,000 & 109\,500 \\
+6 & java + kotlin & 1\,133 & 200\,000 & 200\,000 \\
+7 & java + spring boot & 985 & 230\,000 & 224\,730 \\
+8 & java + kafka & 982 & 250\,000 & 250\,000 \\
+9 & docker + java & 765 & 240\,000 & 225\,000 \\
+10 & java + ооп & 713 & 130\,000 & 65\,250 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!ht]\centering\small
+\caption{Топ-10, тройки. Зарплаты в рублях на руки.}
+\begin{tabularx}{\linewidth}{@{}r>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+№ & Стек навыков & Вакансии & ДЗ № 3 & Iceberg 30 \\
+\midrule
+1 & java + postgresql + spring framework & 1\,095 & 200\,000 & 109\,000 \\
+2 & git + java + spring framework & 615 & 200\,000 & 162\,500 \\
+3 & git + java + postgresql & 576 & 200\,000 & 150\,000 \\
+4 & java + spring framework + sql & 566 & 225\,000 & 217\,500 \\
+5 & java + kafka + postgresql & 562 & 250\,000 & 240\,000 \\
+6 & hibernate orm + java + spring framework & 538 & 205\,000 & 65\,250 \\
+7 & git + java + sql & 530 & 210\,000 & 190\,700 \\
+8 & java + kafka + spring framework & 515 & 250\,000 & 250\,000 \\
+9 & java + postgresql + sql & 512 & 180\,000 & 175\,000 \\
+10 & java + postgresql + spring boot & 501 & 240\,000 & 237\,500 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{История снапшотов и смена порога}
+Версия с порогом 30 зарплатных наблюдений в стеке помечена тегом \texttt{hw3}, после чего те же агрегаты записаны в таблицу с порогом 10. Условие применяется к числу вакансий с указанной валидной зарплатой. Запись всех строк в существующую таблицу создаёт следующий снапшот и сохраняет старую версию под тегом.
+\begin{terminal}
+SELECT snapshot_id, parent_id, operation
+FROM lake.gold.skill_stacks.snapshots ORDER BY committed_at;
+snapshot_id          parent_id            operation
+6060123178449251453  NULL                 append
+3865494519376015979  6060123178449251453  overwrite
+
+SELECT name, type, snapshot_id FROM lake.gold.skill_stacks.refs;
+hw3   TAG      6060123178449251453
+main  BRANCH   3865494519376015979
+
+SELECT count(median_salary_rub) FROM lake.gold.skill_stacks
+VERSION AS OF 'hw3';
+1042
+
+SELECT count(median_salary_rub) FROM lake.gold.skill_stacks;
+4050
+\end{terminal}
+
+\begin{table}[!ht]\centering\small
+\caption{Медианы в двух снапшотах.}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Стек & Строк & Порог 30 & Порог 10 & Добавилось \\
+\midrule
+Отдельные навыки & 2\,031 & 78 & 175 & 97 \\
+Пары & 34\,529 & 330 & 1\,183 & 853 \\
+Тройки & 249\,480 & 634 & 2\,692 & 2\,058 \\
+Всего & 286\,040 & 1\,042 & 4\,050 & 3\,008 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Полное объединение по ключу стека подтвердило, что строки, частоты, числа зарплатных наблюдений и все ранее опубликованные медианы сохранились. Новые медианы появились у стеков с 10--29 зарплатными наблюдениями.
+
+\begin{table}[!ht]\centering\small
+\caption{Примеры впервые опубликованных медиан.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Стек & Наблюдений & Медиана, руб. \\
+\midrule
+scrum & 29 & 220\,000 \\
+kotlin + kubernetes & 18 & 290\,000 \\
+kafka + postgresql + rabbitmq & 19 & 275\,000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Усложнение и воспроизводимость}
+Для усложнения выбран прямой доступ к Iceberg из Spark SQL. Он позволяет проверить транзакции и историческую версию тем же движком, который считает витрину. PySpark передаёт записи через Iceberg DataSource V2. Spark SQL читает представления \texttt{snapshots}, \texttt{history} и \texttt{refs}, создаёт тег и выбирает прежние данные через \texttt{VERSION AS OF}. PyIceberg независимо открывает тот же каталог SQLite и проверяет обе версии. \href{https://iceberg.apache.org/docs/1.10.1/spark-queries/}{Документация Iceberg по запросам}.
+Использованы PySpark 3.5.8, Java~17, Iceberg~1.10.1 и PyIceberg~0.10.0. SQLite JDBC ведёт указатели на текущие метаданные таблиц. Усложнение проверено на полном CSV в четырёх локальных потоках.
+
+При подготовке архива возникло различие между формами URI \texttt{file:/} и \texttt{file:///}. Процедура Iceberg сопоставляет префиксы буквально, поэтому одинаковое расположение на диске не гарантирует совпадения строк URI. После настройки единого формата \texttt{rewrite\_table\_path} переписала пути в метаданных и манифестах обеих таблиц. В копии каталога SQLite обновлены указатели на новые метаданные. \href{https://iceberg.apache.org/docs/1.10.1/spark-procedures/#rewrite_table_path}{Процедура переноса Iceberg}.
+
+В отдельно приложенном архиве находятся каталог SQLite, Silver и обе версии Gold с метаданными. После распаковки Spark SQL и PyIceberg прочитали 7\,993 строки Silver, по 286\,040 стеков в обеих версиях и 1\,042 и 4\,050 медиан.
+
+\section{Вывод}
+В Iceberg собраны три слоя, а ранги и частоты топ-10 совпали с ДЗ №~3 для всех размеров стека. Снапшоты позволяют проверить изменение числа доступных медиан и восстановить прежнюю версию по тегу. Код, результаты и журналы доступны на GitHub.\\
+\url{https://github.com/maryshirk/iceberg-java-lakehouse}
+\end{document}

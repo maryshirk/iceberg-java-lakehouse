@@ -1,0 +1,24 @@
+{
+  "silver_rows": 7993,
+  "silver_partition": "[\n  1000: published_at_month: month(3)\n]",
+  "gold_rows_hw3": 286040,
+  "gold_rows_main": 286040,
+  "gold_history": [
+    {
+      "snapshot_id": 6060123178449251453,
+      "parent_id": null,
+      "operation": "Operation.APPEND"
+    },
+    {
+      "snapshot_id": 3865494519376015979,
+      "parent_id": 6060123178449251453,
+      "operation": "Operation.OVERWRITE"
+    }
+  ],
+  "refs": {
+    "hw3": 6060123178449251453,
+    "main": 3865494519376015979
+  },
+  "gold_medians_hw3": 1042,
+  "gold_medians_main": 4050
+}

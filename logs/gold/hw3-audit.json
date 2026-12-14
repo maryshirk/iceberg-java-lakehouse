@@ -1,0 +1,41 @@
+{
+  "1": {
+    "expected": {
+      "groups": 2031,
+      "occurrences": 42604,
+      "sha256": "6dc6a1fe08ae40aec04e5870fbbf2fcffe7e4b4c399139bb397bcea511f1bf97"
+    },
+    "observed": {
+      "groups": 2031,
+      "occurrences": 42604,
+      "sha256": "6dc6a1fe08ae40aec04e5870fbbf2fcffe7e4b4c399139bb397bcea511f1bf97"
+    },
+    "equal": true
+  },
+  "2": {
+    "expected": {
+      "groups": 34529,
+      "occurrences": 184684,
+      "sha256": "40aec7010f1eed32420316100001be7d9b695ccaa0558d746075ff1b2636f106"
+    },
+    "observed": {
+      "groups": 34529,
+      "occurrences": 184684,
+      "sha256": "40aec7010f1eed32420316100001be7d9b695ccaa0558d746075ff1b2636f106"
+    },
+    "equal": true
+  },
+  "3": {
+    "expected": {
+      "groups": 249480,
+      "occurrences": 690362,
+      "sha256": "b87a59aaccf1ff38e69e9c99916c3cc373d68e20a3f2447974965be3c7b4d7e3"
+    },
+    "observed": {
+      "groups": 249480,
+      "occurrences": 690362,
+      "sha256": "b87a59aaccf1ff38e69e9c99916c3cc373d68e20a3f2447974965be3c7b4d7e3"
+    },
+    "equal": true
+  }
+}

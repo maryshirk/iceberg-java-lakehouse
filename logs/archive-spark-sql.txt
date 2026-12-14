@@ -1,0 +1,6 @@
+spark-sql> SELECT count(*) AS rows, sum(size(skills)) AS skills FROM lake.silver.vacancies
+{'rows': 7993, 'skills': 42604}
+spark-sql> SELECT count(*) AS stacks, count(median_salary_rub) AS medians FROM lake.gold.skill_stacks VERSION AS OF 'hw3'
+{'stacks': 286040, 'medians': 1042}
+spark-sql> SELECT count(*) AS stacks, count(median_salary_rub) AS medians FROM lake.gold.skill_stacks
+{'stacks': 286040, 'medians': 4050}

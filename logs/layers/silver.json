@@ -1,0 +1,225 @@
+{
+  "schema": [
+    [
+      "vacancy_id",
+      "string"
+    ],
+    [
+      "area",
+      "string"
+    ],
+    [
+      "published_at",
+      "date"
+    ],
+    [
+      "snapshot_date",
+      "date"
+    ],
+    [
+      "skills",
+      "array<string>"
+    ],
+    [
+      "salary_from",
+      "decimal(18,2)"
+    ],
+    [
+      "salary_to",
+      "decimal(18,2)"
+    ],
+    [
+      "currency",
+      "string"
+    ],
+    [
+      "is_gross",
+      "boolean"
+    ],
+    [
+      "salary_net_rub",
+      "decimal(18,2)"
+    ],
+    [
+      "salary_hw3_rub",
+      "decimal(18,2)"
+    ]
+  ],
+  "checks": {
+    "selected_rows": 7993,
+    "distinct_vacancy_ids": 7993,
+    "publication_min": "2023-12-19",
+    "publication_max": "2024-09-14",
+    "missing_required": 0,
+    "bad_publication_date": 0,
+    "bad_snapshot_date": 683,
+    "noncanonical_skills": 0,
+    "bad_salary_bounds": 0,
+    "gross_unknown_or_unsupported": 0,
+    "fx_rate_missing": 0,
+    "salary_outlier": 5,
+    "empty_skills": 2012,
+    "duplicate_skills_cleaned": 11,
+    "salary_disclosed": 2074,
+    "gross_disclosed": 647,
+    "foreign_disclosed": 93,
+    "salary_hw3_present": 1360,
+    "salary_net_present": 2069
+  },
+  "gross_disclosed_per_year": [
+    {
+      "year": 2023,
+      "gross": 36
+    },
+    {
+      "year": 2024,
+      "gross": 611
+    }
+  ],
+  "monthly_rows": [
+    {
+      "month": "2023-12",
+      "count": 441
+    },
+    {
+      "month": "2024-01",
+      "count": 484
+    },
+    {
+      "month": "2024-02",
+      "count": 882
+    },
+    {
+      "month": "2024-03",
+      "count": 1254
+    },
+    {
+      "month": "2024-04",
+      "count": 349
+    },
+    {
+      "month": "2024-05",
+      "count": 504
+    },
+    {
+      "month": "2024-06",
+      "count": 356
+    },
+    {
+      "month": "2024-07",
+      "count": 827
+    },
+    {
+      "month": "2024-08",
+      "count": 1800
+    },
+    {
+      "month": "2024-09",
+      "count": 1096
+    }
+  ],
+  "iceberg_partitions": [
+    {
+      "partition": {
+        "published_at_month": 647
+      },
+      "record_count": 441,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 648
+      },
+      "record_count": 484,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 649
+      },
+      "record_count": 882,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 650
+      },
+      "record_count": 1254,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 651
+      },
+      "record_count": 349,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 652
+      },
+      "record_count": 504,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 653
+      },
+      "record_count": 356,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 654
+      },
+      "record_count": 827,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 655
+      },
+      "record_count": 1800,
+      "file_count": 1
+    },
+    {
+      "partition": {
+        "published_at_month": 656
+      },
+      "record_count": 1096,
+      "file_count": 1
+    }
+  ],
+  "iceberg_partition_spec": [
+    {
+      "col_name": "Part 0",
+      "data_type": "months(published_at)",
+      "comment": ""
+    }
+  ],
+  "snapshots": [
+    {
+      "committed_at": "2026-12-14 04:15:43.186000",
+      "snapshot_id": 8509369031508727653,
+      "operation": "append",
+      "summary": {
+        "engine-version": "3.5.8",
+        "added-data-files": "10",
+        "total-equality-deletes": "0",
+        "app-id": "local-1797210929240",
+        "added-records": "7993",
+        "total-records": "7993",
+        "spark.app.id": "local-1797210929240",
+        "changed-partition-count": "10",
+        "engine-name": "spark",
+        "total-position-deletes": "0",
+        "added-files-size": "215312",
+        "total-delete-files": "0",
+        "iceberg-version": "Apache Iceberg 1.10.1 (commit ccb8bc435062171e64bc8b7e5f56e6aed9c5b934)",
+        "total-files-size": "215312",
+        "total-data-files": "10"
+      }
+    }
+  ],
+  "elapsed_seconds": 3.577
+}
